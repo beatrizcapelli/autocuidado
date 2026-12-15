@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#111111"/><text x="256" y="350" text-anchor="middle" font-size="300" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">🎯</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#111111"/>
+  <circle cx="245" cy="276" r="157" fill="#ffffff"/>
+  <circle cx="245" cy="276" r="133" fill="#e33d48"/>
+  <circle cx="245" cy="276" r="99" fill="#ffffff"/>
+  <circle cx="245" cy="276" r="65" fill="#e33d48"/>
+  <circle cx="245" cy="276" r="31" fill="#ffffff"/>
+  <path d="M302 216 L420 98" stroke="#55b8e8" stroke-width="22" stroke-linecap="round"/>
+  <path d="M398 80 L443 53 L430 105 Z" fill="#55b8e8"/>
+  <path d="M310 208 L276 192 L293 226 Z" fill="#e8a1b2"/>
+  <path d="M420 98 L441 76" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+</svg>
