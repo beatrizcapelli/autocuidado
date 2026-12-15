@@ -62,7 +62,7 @@
     </div>
     <div class="card"><h2>Resumo por semana</h2><div id="weeklySummary"></div></div>
   </section>
-  <section id="calendario"><div class="card"><h2>Calendário de acompanhamento</h2><div class="grid"><div class="field"><label for="monthPicker">Mês</label><input id="monthPicker" type="month"></div></div><div id="calendarGrid" class="calendar"></div><div class="legend"><span>🟢 Nota 4,00–5,00</span><span>🟡 Nota 3,00–3,99</span><span>🔴 Nota abaixo de 3,00</span></div><p class="hint">Toque em um dia para abrir ou editar o roteiro.</p></div></section>
+  <section id="calendario"><div class="card"><h2>Calendário de acompanhamento</h2><div class="grid"><div class="field"><label for="monthPicker">Mês</label><input id="monthPicker" type="month"></div></div><div id="calendarGrid" class="calendar"></div><div class="legend"><span>🟢 Nota 3,50–5,00</span><span>🟡 Nota 2,50–3,49</span><span>🔴 Nota abaixo de 2,50</span></div><p class="hint">Toque em um dia para abrir ou editar o roteiro.</p></div></section>
   <section id="historico"><div class="card"><h2>Histórico de registros</h2><div id="historyList"></div><div class="actions"><button class="secondary" id="exportBackup">Exportar backup</button><label class="btn secondary" for="importBackup">Restaurar backup</label><input id="importBackup" type="file" accept="application/json,.json" hidden></div><p class="hint">Os dados ficam salvos neste navegador/aparelho. Exporte um backup regularmente para não perdê-los.</p></div></section>
   <section id="plano">
     <div class="card"><h2>Plano alimentar</h2>
@@ -96,7 +96,7 @@
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
   let data=read();
   // Ajuste pontual combinado para o registro de 14/12/2026: Not Shake Protein como substituição alimentar válida.
-  if(data['2026-12-14']?.plan && data['2026-12-14'].plan.rating===2.42){
+  if(data['2026-12-14']?.plan && [2.42,2.75].includes(Number(data['2026-12-14'].plan.rating))){
     data['2026-12-14'].plan.meals=data['2026-12-14'].plan.meals||{};
     data['2026-12-14'].plan.meals['4']=true;
     data['2026-12-14'].plan.rating=2.8;
@@ -123,7 +123,7 @@
   }
   function weekStart(date){const d=parseDate(date);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10)}
   function renderWeeks(){const box=$('weeklySummary');box.innerHTML='';const groups={};sorted().forEach(d=>{const s=weekStart(d);(groups[s]||(groups[s]=[])).push(d)});const starts=Object.keys(groups).sort().reverse();if(!starts.length){box.innerHTML='<p class="empty">Suas notas aparecerão conforme você registrar os dias.</p>';return}starts.forEach(s=>{const days=groups[s],rated=days.filter(d=>data[d].plan&&typeof data[d].plan.rating==='number'),avg=rated.length?rated.reduce((n,d)=>n+data[d].plan.rating,0)/rated.length:null,end=parseDate(s);end.setDate(end.getDate()+6);const row=document.createElement('div');row.className='weekrow';row.innerHTML='<div><b>'+fmt(s)+' – '+end.toLocaleDateString('pt-BR')+'</b><div class="muted">'+rated.length+' dia(s) com nota registrada</div></div><span class="pill">'+(avg!==null?'Média '+num(avg,2)+'/5':'sem notas')+'</span>';box.appendChild(row)})}
-  function renderCalendar(){const val=$('monthPicker').value;if(!val)return;const parts=val.split('-').map(Number),year=parts[0],month=parts[1],first=new Date(year,month-1,1),offset=(first.getDay()+6)%7,total=new Date(year,month,0).getDate(),box=$('calendarGrid');box.innerHTML='';['S','T','Q','Q','S','S','D'].forEach(n=>{const el=document.createElement('div');el.className='dayname';el.textContent=n;box.appendChild(el)});for(let i=0;i<offset;i++){const el=document.createElement('div');el.className='day out';box.appendChild(el)}for(let d=1;d<=total;d++){const key=year+'-'+String(month).padStart(2,'0')+'-'+String(d).padStart(2,'0'),e=data[key]||{},el=document.createElement('button');el.type='button';el.className='day'+(key===today()?' today':'')+(e.plan&&e.plan.rating>=4?' rating-green':e.plan&&e.plan.rating>=3?' rating-yellow':e.plan&&typeof e.plan.rating==='number'?' rating-red':'');el.textContent=d;el.style.color='var(--ink)';el.addEventListener('click',()=>{formLoad(key);showTab('hoje')});box.appendChild(el)}}
+  function renderCalendar(){const val=$('monthPicker').value;if(!val)return;const parts=val.split('-').map(Number),year=parts[0],month=parts[1],first=new Date(year,month-1,1),offset=(first.getDay()+6)%7,total=new Date(year,month,0).getDate(),box=$('calendarGrid');box.innerHTML='';['S','T','Q','Q','S','S','D'].forEach(n=>{const el=document.createElement('div');el.className='dayname';el.textContent=n;box.appendChild(el)});for(let i=0;i<offset;i++){const el=document.createElement('div');el.className='day out';box.appendChild(el)}for(let d=1;d<=total;d++){const key=year+'-'+String(month).padStart(2,'0')+'-'+String(d).padStart(2,'0'),e=data[key]||{},el=document.createElement('button');el.type='button';el.className='day'+(key===today()?' today':'')+(e.plan&&e.plan.rating>=3.5?' rating-green':e.plan&&e.plan.rating>=2.5?' rating-yellow':e.plan&&typeof e.plan.rating==='number'?' rating-red':'');el.textContent=d;el.style.color='var(--ink)';el.addEventListener('click',()=>{formLoad(key);showTab('hoje')});box.appendChild(el)}}
   function renderHistory(){const box=$('historyList');box.innerHTML='';const dates=sorted().reverse();if(!dates.length){box.innerHTML='<p class="empty">Nenhum registro salvo ainda.</p>';return}dates.forEach(d=>{const e=data[d],row=document.createElement('div');row.className='historyrow';const left=document.createElement('div');left.innerHTML='<b>'+fmt(d)+'</b><div class="muted">'+(e.plan&&typeof e.plan.rating==='number'?'Nota '+num(e.plan.rating,2)+'/5':'Sem nota')+(e.weight?' · '+num(e.weight)+' kg':'')+'</div>';const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Editar';edit.addEventListener('click',()=>{formLoad(d);showTab('hoje')});const del=document.createElement('button');del.className='danger';del.textContent='Excluir';del.addEventListener('click',()=>{if(confirm('Excluir o registro de '+fmt(d)+'?')){delete data[d];write();render()}});actions.append(edit,del);row.append(left,actions);box.appendChild(row)})}
   const mealPlan=[['Café da manhã','AdeS soja sem açúcar + 2 dosadores de proteína vegetal + banana'],['Lanche da manhã','Pão Pullman + requeijão vegetal + tomate'],['Almoço','Arroz + feijão + PTS preparada + legumes/salada'],['Doce planejado','Porção de chocolate 70% (aprox. 20 g)'],['Lanche da tarde','½ pão francês sem miolo + PTS + Not Mayo + ketchup + mostarda + fruta'],['Jantar','Macarrão ou batata + PTS ou grão-de-bico + legumes/salada']];
   const workouts={
@@ -148,7 +148,7 @@
     const alcoholPenalty=alcohol==='little'?0.15:alcohol==='much'?0.5:0;
     const sweetPenalty=sweet==='much'?0.35:0;
     const chipsPenalty=chips==='little'?0.15:chips==='much'?0.35:0;
-    return Math.round(Math.max(0,Math.min(5,mealPoints+exercisePoints+walkPoints+bonusPoints-alcoholPenalty-sweetPenalty-chipsPenalty))*100)/100;
+    return Math.round(Math.max(0,Math.min(5,mealPoints+exercisePoints+walkPoints+bonusPoints-alcoholPenalty-sweetPenalty-chipsPenalty))*10)/10;
   }
   function updateAutoScore(){const el=$('autoScore');if(el)el.textContent=calculateCurrentScore().toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'/5'}
   function renderDailyPlan(date){
@@ -191,7 +191,7 @@
   $('exportBackup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'autocuidado',version:1,exportedAt:new Date().toISOString(),entries:data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-autocuidado-'+today()+'.json';a.click();URL.revokeObjectURL(url)});
   $('importBackup').addEventListener('change',async ev=>{const file=ev.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text()),incoming=obj.entries||obj;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Formato inválido');if(confirm('Restaurar este backup? Os registros com a mesma data serão substituídos.')){data={...data,...incoming};write();render();formLoad($('entryDate').value);alert('Backup restaurado.')}}catch(e){alert('Não foi possível ler esse backup. Selecione um arquivo JSON exportado pelo aplicativo.')}ev.target.value=''});
   formLoad(today());render();
-  if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=9').catch(()=>{}))}
+  if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=10').catch(()=>{}))}
 })();
 </script>
 </body></html>
