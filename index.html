@@ -65,7 +65,7 @@
   <section id="calendario"><div class="card"><h2>Calendário de acompanhamento</h2><div class="grid"><div class="field"><label for="monthPicker">Mês</label><input id="monthPicker" type="month"></div></div><div id="calendarGrid" class="calendar"></div><div class="legend"><span>🟢 Nota 3,50–5,00</span><span>🟡 Nota 2,50–3,49</span><span>🔴 Nota abaixo de 2,50</span></div><p class="hint">Toque em um dia para abrir ou editar o roteiro.</p></div></section>
   <section id="historico"><div class="card"><h2>Histórico de registros</h2><div id="historyList"></div><div class="actions"><button class="secondary" id="exportBackup">Exportar backup</button><label class="btn secondary" for="importBackup">Restaurar backup</label><input id="importBackup" type="file" accept="application/json,.json" hidden></div><p class="hint">Os dados ficam salvos neste navegador/aparelho. Exporte um backup regularmente para não perdê-los.</p></div></section>
   <section id="plano">
-    <div class="card"><h2>Plano alimentar</h2>
+    <div class="card"><h2>Plano alimentar</h2><p class="muted">As refeições podem ser feitas com a opção indicada ou outra similar, equivalente e dentro do plano alimentar. Não precisa ser exatamente a mesma marca ou alimento.</p>
       <div class="meal"><b>Café da manhã</b><br>250 ml AdeS soja sem açúcar + 2 dosadores Rakkau Pea Protein caramelo + 1 banana-nanica grande.</div>
       <div class="meal"><b>Lanche da manhã</b><br>1 fatia de pão Pullman + requeijão Viva Veg + tomate.</div>
       <div class="meal"><b>Almoço</b><br>100 g arroz cozido + 100 g feijão + 100 g PTS preparada + 100 g legumes/salada.</div>
@@ -75,12 +75,12 @@
       <p class="hint">PTS preparada: receita-base com 200 g de PTS seca + 2 colheres de sopa de azeite e legumes, dividida em aproximadamente 8 porções de 100 g prontas.</p>
     </div>
     <div class="card"><h2>Treino semanal</h2>
-      <div class="meal"><b>Segunda — membros superiores</b><br>Tríceps polia 3×10–12 · Elevação lateral 3×10–12 · Desenvolvimento de ombros 3×10–12 · Prancha frontal 3×20–40 s · Crunch 3×12–15.</div>
+      <div class="meal"><b>Segunda — membros superiores</b><br>Tríceps polia 3×10–12 · Elevação lateral 3×10–12 · Desenvolvimento de ombros 3×10–12 · Prancha frontal 3×20–40 s · Elevação de pernas (abdominal simples) 3×10–12.</div>
       <div class="meal"><b>Terça — corrida contínua</b><br>5 min caminhada + 25–28 min corrida confortável + 5 min caminhada.</div>
       <div class="meal"><b>Quarta — superiores</b><br>Gráviton/puxada assistida 3×10–12 · Flexão de braço 3×8–12 · Rosca bíceps 3×10–12 · Abdominal bicicleta 2×10 por lado.</div>
       <div class="meal"><b>Quinta — corrida intervalada</b><br>5 min caminhada/trote + 6–8 ciclos de 1 min forte e 1 min 30 s leve + 5 min caminhada.</div>
-      <div class="meal"><b>Sexta — pernas e abdômen</b><br>Agachamento 3×10–12 · Afundo/passada 3×8–10 por perna · Stiff com halteres 3×10–12 · Prancha frontal 3×20–40 s · Abdominal reverso 2–3×10–12.</div>
-      <div class="meal"><b>Sábado — atividade leve</b><br>Corrida leve de 30–35 min ou caminhada confortável.</div>
+      <div class="meal"><b>Sexta — pernas e abdômen</b><br>Agachamento 3×10–12 · Afundo/passada 3×8–10 por perna · Stiff com halteres 3×10–12 · Prancha frontal 3×20–40 s · Remador abdominal 2–3×10–12 (ou elevação de pernas).</div>
+      <div class="meal"><b>Sábado — funcional em casa</b><br>Monte um circuito escolhendo 3–4 opções: pular corda, burpees, polichinelos, corrida na rua, abdominal simples (elevação de pernas ou remador) e flexão simples. Faça em ritmo confortável, com pausas quando precisar. Pode alternar os exercícios a cada semana.</div>
       <div class="meal"><b>Domingo — descanso</b><br>Recuperação sem culpa.</div>
     </div>
     <div class="card"><h2>Meta e período</h2><p>Início: <b>15/12/2026</b> · Fim: <b>31/01/2027</b></p><p>Peso inicial de referência: <b>82 kg</b> · Ritmo desejado: <b>aproximadamente 500 g por semana</b>.</p><p class="hint">O peso-meta estimado é apenas uma referência matemática. Ajuste o plano com sua nutricionista conforme fome, energia, saúde e evolução.</p></div>
@@ -128,12 +128,12 @@
   const mealPlan=[['Café da manhã','AdeS soja sem açúcar + 2 dosadores de proteína vegetal + banana'],['Lanche da manhã','Pão Pullman + requeijão vegetal + tomate'],['Almoço','Arroz + feijão + PTS preparada + legumes/salada'],['Doce planejado','Porção de chocolate 70% (aprox. 20 g)'],['Lanche da tarde','½ pão francês sem miolo + PTS + Not Mayo + ketchup + mostarda + fruta'],['Jantar','Macarrão ou batata + PTS ou grão-de-bico + legumes/salada']];
   const workouts={
     0:{name:'Descanso',items:['Descanso e recuperação'],cardio:'Opcional: caminhada leve, se tiver vontade.'},
-    1:{name:'Segunda · membros superiores',items:['Tríceps na polia · 3×10–12','Elevação lateral · 3×10–12','Desenvolvimento de ombros · 3×10–12','Prancha frontal · 3×20–40 s','Crunch · 3×12–15'],cardio:'Sem cardio obrigatório.'},
+    1:{name:'Segunda · membros superiores',items:['Tríceps na polia · 3×10–12','Elevação lateral · 3×10–12','Desenvolvimento de ombros · 3×10–12','Prancha frontal · 3×20–40 s','Elevação de pernas (abdominal simples) · 3×10–12'],cardio:'Sem cardio obrigatório.'},
     2:{name:'Terça · corrida contínua',items:[],cardio:'5 min caminhada + 25–28 min corrida confortável + 5 min caminhada.'},
     3:{name:'Quarta · membros superiores',items:['Gráviton/puxada assistida · 3×10–12','Flexão de braço · 3×8–12','Rosca bíceps · 3×10–12','Abdominal bicicleta · 2×10 por lado'],cardio:'Sem cardio obrigatório.'},
     4:{name:'Quinta · corrida intervalada',items:[],cardio:'5 min caminhada/trote + 6–8 ciclos de 1 min forte e 1 min 30 s leve + 5 min caminhada.'},
-    5:{name:'Sexta · pernas e abdômen',items:['Agachamento · 3×10–12','Afundo/passada · 3×8–10 por perna','Stiff com halteres · 3×10–12','Prancha frontal · 3×20–40 s','Abdominal reverso · 2–3×10–12'],cardio:'Sem cardio obrigatório.'},
-    6:{name:'Sábado · atividade leve',items:[],cardio:'Corrida leve de 30–35 min ou caminhada confortável.'}
+    5:{name:'Sexta · pernas e abdômen',items:['Agachamento · 3×10–12','Afundo/passada · 3×8–10 por perna','Stiff com halteres · 3×10–12','Prancha frontal · 3×20–40 s','Remador abdominal · 2–3×10–12 (ou elevação de pernas)'],cardio:'Sem cardio obrigatório.'},
+    6:{name:'Sábado · funcional em casa',items:[],cardio:'Escolha 3–4 opções e faça um circuito em ritmo confortável: pular corda, burpees, polichinelos, corrida na rua, abdominal simples (elevação de pernas ou remador) e flexão simples. Descanse entre as séries e adapte a quantidade ao seu condicionamento.'}
   };
   function calculateCurrentScore(){
     const d=$('entryDate').value,w=workouts[parseDate(d).getDay()];
@@ -154,7 +154,7 @@
   function renderDailyPlan(date){
     const d=date||$('entryDate').value,e=data[d]||{},p=e.plan||{},w=workouts[parseDate(d).getDay()],habits=p.habits||{};
     $('weekdayLabel').textContent=w.name;
-    let html='<h3>Alimentação planejada</h3><div class="planlist">';
+    let html='<h3>Alimentação planejada</h3><p class="muted">Vale a opção indicada ou outra similar e equivalente dentro do plano alimentar.</p><div class="planlist">'
     mealPlan.forEach((m,i)=>{html+='<div class="planitem"><label class="done"><input type="checkbox" class="planMeal" data-key="'+i+'" '+(p.meals&&p.meals[i]?'checked':'')+'><span>'+m[0]+'<span class="detail"><br>'+m[1]+'</span></span></label><span class="detail">Marque quando fizer</span></div>'});
     html+='</div><div class="subcard"><h3>Treino planejado</h3><p class="muted">'+w.name+'</p>';
     if(w.items.length){html+='<div class="planlist">';w.items.forEach((it,i)=>{const ex=p.exercises&&p.exercises[i]||{};html+='<div class="planitem"><label class="done"><input type="checkbox" class="planExercise" data-key="'+i+'" '+(ex.done?'checked':'')+'><span>'+it+'</span></label><span class="detail">Concluído?</span></div>'});html+='</div>'}
