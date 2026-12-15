@@ -1,0 +1,19 @@
+{
+  "name": "Meu autocuidado",
+  "short_name": "Autocuidado",
+  "description": "Diário de alimentação, treino e evolução.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f6fa",
+  "theme_color": "#5a2d82",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
