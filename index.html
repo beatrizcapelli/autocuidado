@@ -136,7 +136,22 @@
     const extras=(alcohol==='little'?150:alcohol==='much'?450:0)+(sweet==='much'?250:(sweet==='little'&&!(checks[3]?.checked)?110:0))+(chips==='little'?150:chips==='much'?350:0);
     return {planned,eaten,extras,total:eaten+extras,difference:eaten+extras-planned};
   }
-  function updateCalorieEstimate(){const el=$('calorieEstimate');if(!el)return;const v=calorieEstimate();el.innerHTML='<b>Estimativa do dia: '+num(v.total,0)+' kcal</b><div class="muted">Refeições marcadas: '+num(v.eaten,0)+' kcal · extras (álcool, doces e chips): +'+num(v.extras,0)+' kcal</div><div class="muted">Referência do roteiro completo: '+num(v.planned,0)+' kcal · diferença: '+(v.difference>0?'+':'')+num(v.difference,0)+' kcal</div><p class="hint">Estimativa aproximada. Refeições não feitas reduzem o total estimado; extras são somados separadamente. Isso não altera sua nota nem é uma meta para pular refeições.</p>'}
+  function updateCalorieEstimate(){
+    const el=$('calorieEstimate');if(!el)return;
+    const v=calorieEstimate();
+    const cardio=Math.max(0,Number($('cardioDuration')?.value)||0);
+    const totalWorkout=Math.max(0,Number($('workoutDuration')?.value)||0);
+    const strength=Math.max(0,totalWorkout-cardio);
+    const dog=$('dailyPlanContent').querySelector('.dogWalk')?.checked?15:0;
+    const weight=Math.max(40,Number($('weight')?.value)||81.7);
+    const cardioKcal=cardio*6*3.5*weight/200;
+    const strengthKcal=strength*3.5*3.5*weight/200;
+    const dogKcal=dog*3.3*3.5*weight/200;
+    const burned=Math.round(cardioKcal+strengthKcal+dogKcal);
+    const net=Math.round(v.total-burned);
+    const cardioType=$('cardioType')?.value?.trim()||'Cardio';
+    el.innerHTML='<div><b>Consumo estimado: '+num(v.total,0)+' kcal</b></div><div class="muted">Refeições: '+num(v.eaten,0)+' kcal · extras de álcool, doces e chips: +'+num(v.extras,0)+' kcal</div><div class="muted">Roteiro completo de alimentação: '+num(v.planned,0)+' kcal · diferença: '+(v.difference>0?'+':'')+num(v.difference,0)+' kcal</div><hr><b>Atividade física</b><div class="muted">'+(cardio?escapeHtml(cardioType)+': '+cardio+' min':'Cardio: não registrado')+' · musculação/funcional: '+strength+' min · passeio com os dogs: '+(dog?dog+' min ou mais':'não marcado')+'</div><div class="muted">Gasto estimado com exercícios: ~'+burned+' kcal</div><div class="stat"><b>Balanço após exercícios: ~'+net+' kcal</b></div><p class="hint">Estimativas aproximadas para '+weight.toLocaleString('pt-BR')+' kg. O balanço subtrai apenas o exercício registrado; não é déficit calórico diário, pois não inclui metabolismo basal nem atividades do cotidiano. Não use o número para compensar refeições.</p>';
+  }
   const workouts={
     0:{name:'Descanso',items:['Descanso e recuperação'],cardio:'Opcional: caminhada leve, se tiver vontade.'},
     1:{name:'Segunda · membros superiores',items:['Tríceps na polia · 3×10–12','Elevação lateral · 3×10–12','Desenvolvimento de ombros · 3×10–12','Prancha frontal · 3×20–40 s','Elevação de pernas (abdominal simples) · 3×10–12'],cardio:'Sem cardio obrigatório.'},
@@ -167,7 +182,7 @@
     $('weekdayLabel').textContent=w.name;
     let html='<h3>Alimentação planejada</h3><p class="muted">Vale a opção indicada ou outra similar e equivalente dentro do plano alimentar.</p><div class="planlist">'
     mealPlan.forEach((m,i)=>{html+='<div class="planitem"><label class="done"><input type="checkbox" class="planMeal" data-key="'+i+'" '+(p.meals&&p.meals[i]?'checked':'')+'><span>'+m[0]+'<span class="detail"><br>'+m[1]+'</span></span></label><span class="detail">~'+mealCalories[i]+' kcal<br>Marque quando fizer</span></div>'});
-    html+='</div><div class="subcard"><h3>Calorias estimadas</h3><div class="stat" id="calorieEstimate">Calculando...</div></div><div class="subcard"><h3>Treino planejado</h3><p class="muted">'+w.name+'</p>';
+    html+='</div><div class="subcard"><h3>Treino planejado</h3><p class="muted">'+w.name+'</p>';
     if(w.items.length){html+='<div class="planlist">';w.items.forEach((it,i)=>{const ex=p.exercises&&p.exercises[i]||{};html+='<div class="planitem"><label class="done"><input type="checkbox" class="planExercise" data-key="'+i+'" '+(ex.done?'checked':'')+'><span>'+it+'</span></label><span class="detail">Concluído?</span></div>'});html+='</div>'}
     html+='<p class="detail">'+w.cardio+'</p>';
     if(!w.items.length&&w.name!=='Descanso'){html+='<div class="planlist"><div class="planitem"><label class="done"><input type="checkbox" class="cardioDone" '+(p.cardioDone?'checked':'')+'><span>Fiz a atividade/cardio planejado</span></label><span class="detail">Concluído?</span></div></div>'}
@@ -176,9 +191,11 @@
     html+='<div class="subcard"><h3>Álcool, doces e batata chips/palha</h3><p class="muted">Essas escolhas ajustam a nota. Não precisa compensar no dia seguinte.</p><div class="grid"><div class="field"><label for="alcoholLevel">Álcool no dia</label><select id="alcoholLevel"><option value="none" '+((p.alcoholLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.alcoholLevel==='little'?'selected':'')+'>Pouco</option><option value="much" '+(p.alcoholLevel==='much'?'selected':'')+'>Muito</option></select></div><div class="field"><label for="sweetLevel">Doces no dia</label><select id="sweetLevel"><option value="none" '+((p.sweetLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.sweetLevel==='little'?'selected':'')+'>Pouco (porção planejada)</option><option value="much" '+(p.sweetLevel==='much'?'selected':'')+'>Muito</option></select></div><div class="field"><label for="chipsLevel">Batata chips / palha</label><select id="chipsLevel"><option value="none" '+((p.chipsLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.chipsLevel==='little'?'selected':'')+'>Pouco</option><option value="much" '+(p.chipsLevel==='much'?'selected':'')+'>Muito</option></select></div></div></div>';
     html+='<div class="subcard"><h3>Mini hábitos · bônus</h3><p class="muted">Cada item vale bem pouquinho; juntos, somam no máximo 0,25 ponto. O foco continua sendo treino e alimentação.</p><div class="tagchecks">'+[['home','Casa arrumada'],['floss','Fio dental'],['brush','Escovei os dentes 2×'],['car','Carro arrumado'],['clothes','Roupa arrumada'],['reading','Li 10 páginas']].map(t=>'<label><input type="checkbox" class="habitCheck" data-key="'+t[0]+'" '+(habits[t[0]]?'checked':'')+'>'+t[1]+'</label>').join('')+'</div></div>';
     html+='<div class="subcard"><h3>Saídas do plano / extras</h3><p class="muted">Registre sem julgamento. Isso ajuda a entender a rotina, não a compensar depois.</p><div class="tagchecks">'+[['fried','Frituras'],['fatty','Refeição mais gordurosa'],['extra','Comi fora do planejado'],['other','Outro']].map(t=>'<label><input type="checkbox" class="deviation" data-key="'+t[0]+'" '+(p.deviations&&p.deviations.includes(t[0])?'checked':'')+'>'+t[1]+'</label>').join('')+'</div></div>';
-    html+='<div class="subcard"><h3>Anotação do dia</h3><div class="field"><label for="dayNote">Uma anotação livre</label><textarea id="dayNote" placeholder="Como foi o dia? Energia, fome, humor, dificuldades ou pequenas vitórias...">'+escapeHtml(p.dayNote||'')+'</textarea></div><div class="field"><div class="stat"><b id="autoScore">—/5</b><span>🎯 nota automática · exercícios têm o maior peso</span></div></div></div>';
+    html+='<div class="subcard"><h3>Anotação do dia</h3><div class="field"><label for="dayNote">Uma anotação livre</label><textarea id="dayNote" placeholder="Como foi o dia? Energia, fome, humor, dificuldades ou pequenas vitórias...">'+escapeHtml(p.dayNote||'')+'</textarea></div></div>';
+    html+='<div class="subcard"><h3>Resumo do dia · calorias e movimento</h3><div class="stat" id="calorieEstimate">Calculando...</div><div class="field"><div class="stat"><b id="autoScore">—/5</b><span>🎯 nota automática · exercícios têm o maior peso</span></div></div></div>';
     $('dailyPlanContent').innerHTML=html;
     document.querySelectorAll('.planMeal,.planExercise,.cardioDone,.dogWalk,.habitCheck,#alcoholLevel,#sweetLevel,#chipsLevel').forEach(x=>x.addEventListener('change',()=>{updateAutoScore();updateCalorieEstimate()}));
+    ['cardioType','cardioDuration','workoutDuration','weight'].forEach(id=>$(id)?.addEventListener('input',updateCalorieEstimate));
     updateAutoScore();updateCalorieEstimate();$('planMessage').textContent='';
   }
   function escapeAttr(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
