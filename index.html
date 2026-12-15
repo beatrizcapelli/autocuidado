@@ -144,10 +144,11 @@
     const walkPoints=$('dailyPlanContent').querySelector('.dogWalk')?.checked?0.25:0;
     const habits=Array.from(document.querySelectorAll('.habitCheck')).filter(x=>x.checked).length;
     const bonusPoints=(habits/6)*0.25;
-    const alcohol=$('alcoholLevel')?.value||'none',sweet=$('sweetLevel')?.value||'none';
+    const alcohol=$('alcoholLevel')?.value||'none',sweet=$('sweetLevel')?.value||'none',chips=$('chipsLevel')?.value||'none';
     const alcoholPenalty=alcohol==='little'?0.15:alcohol==='much'?0.5:0;
     const sweetPenalty=sweet==='much'?0.35:0;
-    return Math.round(Math.max(0,Math.min(5,mealPoints+exercisePoints+walkPoints+bonusPoints-alcoholPenalty-sweetPenalty))*100)/100;
+    const chipsPenalty=chips==='little'?0.15:chips==='much'?0.35:0;
+    return Math.round(Math.max(0,Math.min(5,mealPoints+exercisePoints+walkPoints+bonusPoints-alcoholPenalty-sweetPenalty-chipsPenalty))*100)/100;
   }
   function updateAutoScore(){const el=$('autoScore');if(el)el.textContent=calculateCurrentScore().toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'/5'}
   function renderDailyPlan(date){
@@ -161,12 +162,12 @@
     if(!w.items.length&&w.name!=='Descanso'){html+='<div class="planlist"><div class="planitem"><label class="done"><input type="checkbox" class="cardioDone" '+(p.cardioDone?'checked':'')+'><span>Fiz a atividade/cardio planejado</span></label><span class="detail">Concluído?</span></div></div>'}
     html+='<div class="grid"><div class="field"><label for="cardioType">Cardio realizado</label><input id="cardioType" type="text" placeholder="Esteira, rua, bike, elíptico..." value="'+escapeAttr(p.cardioType||'')+'"></div><div class="field"><label for="cardioDuration">Duração (minutos)</label><input id="cardioDuration" type="number" min="0" step="1" placeholder="Ex.: 30" value="'+escapeAttr(p.cardioDuration||'')+'"></div></div><div class="field"><label for="workoutDuration">Duração total do treino (minutos)</label><input id="workoutDuration" type="number" min="0" step="1" placeholder="Ex.: 45" value="'+escapeAttr(p.workoutDuration||'')+'"></div></div>';
     html+='<div class="subcard"><h3>Passeio com os cachorros</h3><div class="planlist"><div class="planitem"><label class="done"><input type="checkbox" class="dogWalk" '+(p.dogWalk?'checked':'')+'><span>Passeio de pelo menos 15 minutos</span></label><span class="detail">Pequeno ponto extra de movimento</span></div></div></div>';
-    html+='<div class="subcard"><h3>Álcool e doces</h3><p class="muted">Essas escolhas ajustam a nota. Não precisa compensar no dia seguinte.</p><div class="grid"><div class="field"><label for="alcoholLevel">Álcool no dia</label><select id="alcoholLevel"><option value="none" '+((p.alcoholLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.alcoholLevel==='little'?'selected':'')+'>Pouco</option><option value="much" '+(p.alcoholLevel==='much'?'selected':'')+'>Muito</option></select></div><div class="field"><label for="sweetLevel">Doces no dia</label><select id="sweetLevel"><option value="none" '+((p.sweetLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.sweetLevel==='little'?'selected':'')+'>Pouco (porção planejada)</option><option value="much" '+(p.sweetLevel==='much'?'selected':'')+'>Muito</option></select></div></div></div>';
+    html+='<div class="subcard"><h3>Álcool, doces e batata chips/palha</h3><p class="muted">Essas escolhas ajustam a nota. Não precisa compensar no dia seguinte.</p><div class="grid"><div class="field"><label for="alcoholLevel">Álcool no dia</label><select id="alcoholLevel"><option value="none" '+((p.alcoholLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.alcoholLevel==='little'?'selected':'')+'>Pouco</option><option value="much" '+(p.alcoholLevel==='much'?'selected':'')+'>Muito</option></select></div><div class="field"><label for="sweetLevel">Doces no dia</label><select id="sweetLevel"><option value="none" '+((p.sweetLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.sweetLevel==='little'?'selected':'')+'>Pouco (porção planejada)</option><option value="much" '+(p.sweetLevel==='much'?'selected':'')+'>Muito</option></select></div><div class="field"><label for="chipsLevel">Batata chips / palha</label><select id="chipsLevel"><option value="none" '+((p.chipsLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.chipsLevel==='little'?'selected':'')+'>Pouco</option><option value="much" '+(p.chipsLevel==='much'?'selected':'')+'>Muito</option></select></div></div></div>';
     html+='<div class="subcard"><h3>Mini hábitos · bônus</h3><p class="muted">Cada item vale bem pouquinho; juntos, somam no máximo 0,25 ponto. O foco continua sendo treino e alimentação.</p><div class="tagchecks">'+[['home','Casa arrumada'],['floss','Fio dental'],['brush','Escovei os dentes 2×'],['car','Carro arrumado'],['clothes','Roupa arrumada'],['reading','Li 10 páginas']].map(t=>'<label><input type="checkbox" class="habitCheck" data-key="'+t[0]+'" '+(habits[t[0]]?'checked':'')+'>'+t[1]+'</label>').join('')+'</div></div>';
     html+='<div class="subcard"><h3>Saídas do plano / extras</h3><p class="muted">Registre sem julgamento. Isso ajuda a entender a rotina, não a compensar depois.</p><div class="tagchecks">'+[['fried','Frituras'],['fatty','Refeição mais gordurosa'],['extra','Comi fora do planejado'],['other','Outro']].map(t=>'<label><input type="checkbox" class="deviation" data-key="'+t[0]+'" '+(p.deviations&&p.deviations.includes(t[0])?'checked':'')+'>'+t[1]+'</label>').join('')+'</div></div>';
     html+='<div class="subcard"><h3>Anotação do dia</h3><div class="field"><label for="dayNote">Uma anotação livre</label><textarea id="dayNote" placeholder="Como foi o dia? Energia, fome, humor, dificuldades ou pequenas vitórias...">'+escapeHtml(p.dayNote||'')+'</textarea></div><div class="field"><div class="stat"><b id="autoScore">—/5</b><span>🎯 nota automática · exercícios têm o maior peso</span></div></div></div>';
     $('dailyPlanContent').innerHTML=html;
-    document.querySelectorAll('.planMeal,.planExercise,.cardioDone,.dogWalk,.habitCheck,#alcoholLevel,#sweetLevel').forEach(x=>x.addEventListener('change',updateAutoScore));
+    document.querySelectorAll('.planMeal,.planExercise,.cardioDone,.dogWalk,.habitCheck,#alcoholLevel,#sweetLevel,#chipsLevel').forEach(x=>x.addEventListener('change',updateAutoScore));
     updateAutoScore();$('planMessage').textContent='';
   }
   function escapeAttr(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -176,7 +177,7 @@
     p.meals={};document.querySelectorAll('.planMeal').forEach(x=>p.meals[x.dataset.key]=x.checked);
     p.exercises={};document.querySelectorAll('.planExercise').forEach(x=>{p.exercises[x.dataset.key]={done:x.checked}});
     p.cardioType=$('cardioType').value;p.cardioDone=!!document.querySelector('.cardioDone')?.checked;p.cardioDuration=$('cardioDuration').value;p.workoutDuration=$('workoutDuration').value;
-    p.dogWalk=!!document.querySelector('.dogWalk')?.checked;p.alcoholLevel=$('alcoholLevel').value;p.sweetLevel=$('sweetLevel').value;
+    p.dogWalk=!!document.querySelector('.dogWalk')?.checked;p.alcoholLevel=$('alcoholLevel').value;p.sweetLevel=$('sweetLevel').value;p.chipsLevel=$('chipsLevel').value;
     p.habits={};document.querySelectorAll('.habitCheck').forEach(x=>p.habits[x.dataset.key]=x.checked);
     p.deviations=Array.from(document.querySelectorAll('.deviation:checked')).map(x=>x.dataset.key);p.dayNote=$('dayNote').value;p.rating=calculateCurrentScore();
     e.weight=$('weight').value===''?null:Number($('weight').value);e.plan=p;data[d]=e;write();$('planMessage').textContent='Roteiro, nota e anotação salvos para '+fmt(d)+'.';render();formLoad(d)
@@ -190,7 +191,7 @@
   $('exportBackup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'autocuidado',version:1,exportedAt:new Date().toISOString(),entries:data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-autocuidado-'+today()+'.json';a.click();URL.revokeObjectURL(url)});
   $('importBackup').addEventListener('change',async ev=>{const file=ev.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text()),incoming=obj.entries||obj;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Formato inválido');if(confirm('Restaurar este backup? Os registros com a mesma data serão substituídos.')){data={...data,...incoming};write();render();formLoad($('entryDate').value);alert('Backup restaurado.')}}catch(e){alert('Não foi possível ler esse backup. Selecione um arquivo JSON exportado pelo aplicativo.')}ev.target.value=''});
   formLoad(today());render();
-  if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=8').catch(()=>{}))}
+  if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=9').catch(()=>{}))}
 })();
 </script>
 </body></html>
