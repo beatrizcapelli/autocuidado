@@ -1,6 +1,6 @@
 {
-  "name": "Meu autocuidado",
-  "short_name": "Autocuidado",
+  "name": "Meu autocuidado 🎯",
+  "short_name": "Autocuidado 🎯",
   "description": "Diário de alimentação, treino e evolução.",
   "lang": "pt-BR",
   "start_url": "./",
@@ -10,7 +10,7 @@
   "theme_color": "#111111",
   "icons": [
     {
-      "src": "icon.svg?v=5",
+      "src": "icon.svg?v=6",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
