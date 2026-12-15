@@ -7,7 +7,7 @@
   <meta name="description" content="Diário pessoal de autocuidado, alimentação, treino e evolução.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>Meu autocuidado</title>
+  <title>Meu autocuidado 🎯</title>
   <style>
     :root{--purple:#111111;--deep:#000000;--cream:#f6e7cf;--pink:#e8a1b2;--bg:#f8f6fa;--ink:#292331;--muted:#766d7d;--line:#e9e2ed;--green:#3c8065;--red:#b65c68}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -46,7 +46,7 @@
   </style>
 </head>
 <body>
-<header><div class="top"><h1>Meu autocuidado 🌿</h1><p>Um dia de cada vez. Consistência, não perfeição.</p></div></header>
+<header><div class="top"><h1>Meu autocuidado 🎯</h1><p>Um dia de cada vez. Consistência, não perfeição.</p></div></header>
 <main>
   <nav aria-label="Seções">
     <button class="active" data-tab="hoje">Hoje</button><button data-tab="evolucao">Evolução</button><button data-tab="calendario">Calendário</button><button data-tab="historico">Histórico</button><button data-tab="plano">Meu plano</button>
@@ -157,7 +157,7 @@
     html+='<div class="subcard"><h3>Álcool e doces</h3><p class="muted">Essas escolhas ajustam a nota. Não precisa compensar no dia seguinte.</p><div class="grid"><div class="field"><label for="alcoholLevel">Álcool no dia</label><select id="alcoholLevel"><option value="none" '+((p.alcoholLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.alcoholLevel==='little'?'selected':'')+'>Pouco</option><option value="much" '+(p.alcoholLevel==='much'?'selected':'')+'>Muito</option></select></div><div class="field"><label for="sweetLevel">Doces no dia</label><select id="sweetLevel"><option value="none" '+((p.sweetLevel||'none')==='none'?'selected':'')+'>Nenhum</option><option value="little" '+(p.sweetLevel==='little'?'selected':'')+'>Pouco (porção planejada)</option><option value="much" '+(p.sweetLevel==='much'?'selected':'')+'>Muito</option></select></div></div></div>';
     html+='<div class="subcard"><h3>Mini hábitos · bônus</h3><p class="muted">Cada item vale bem pouquinho; juntos, somam no máximo 0,25 ponto. O foco continua sendo treino e alimentação.</p><div class="tagchecks">'+[['home','Casa arrumada'],['floss','Fio dental'],['brush','Escovei os dentes 2×'],['car','Carro arrumado'],['clothes','Roupa arrumada'],['reading','Li 10 páginas']].map(t=>'<label><input type="checkbox" class="habitCheck" data-key="'+t[0]+'" '+(habits[t[0]]?'checked':'')+'>'+t[1]+'</label>').join('')+'</div></div>';
     html+='<div class="subcard"><h3>Saídas do plano / extras</h3><p class="muted">Registre sem julgamento. Isso ajuda a entender a rotina, não a compensar depois.</p><div class="tagchecks">'+[['fried','Frituras'],['fatty','Refeição mais gordurosa'],['extra','Comi fora do planejado'],['other','Outro']].map(t=>'<label><input type="checkbox" class="deviation" data-key="'+t[0]+'" '+(p.deviations&&p.deviations.includes(t[0])?'checked':'')+'>'+t[1]+'</label>').join('')+'</div></div>';
-    html+='<div class="subcard"><h3>Anotação do dia</h3><div class="field"><label for="dayNote">Uma anotação livre</label><textarea id="dayNote" placeholder="Como foi o dia? Energia, fome, humor, dificuldades ou pequenas vitórias...">'+escapeHtml(p.dayNote||'')+'</textarea></div><div class="field"><div class="stat"><b id="autoScore">—/5</b><span>nota automática · exercícios têm o maior peso</span></div></div></div>';
+    html+='<div class="subcard"><h3>Anotação do dia</h3><div class="field"><label for="dayNote">Uma anotação livre</label><textarea id="dayNote" placeholder="Como foi o dia? Energia, fome, humor, dificuldades ou pequenas vitórias...">'+escapeHtml(p.dayNote||'')+'</textarea></div><div class="field"><div class="stat"><b id="autoScore">—/5</b><span>🎯 nota automática · exercícios têm o maior peso</span></div></div></div>';
     $('dailyPlanContent').innerHTML=html;
     document.querySelectorAll('.planMeal,.planExercise,.cardioDone,.dogWalk,.habitCheck,#alcoholLevel,#sweetLevel').forEach(x=>x.addEventListener('change',updateAutoScore));
     updateAutoScore();$('planMessage').textContent='';
