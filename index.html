@@ -95,6 +95,13 @@
   const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
   let data=read();
+  // Ajuste pontual combinado para o registro de 14/12/2026: Not Shake Protein como substituição alimentar válida.
+  if(data['2026-12-14']?.plan && data['2026-12-14'].plan.rating===2.42){
+    data['2026-12-14'].plan.meals=data['2026-12-14'].plan.meals||{};
+    data['2026-12-14'].plan.meals['4']=true;
+    data['2026-12-14'].plan.rating=2.8;
+    localStorage.setItem(KEY,JSON.stringify(data));
+  }
   const write=()=>localStorage.setItem(KEY,JSON.stringify(data));
   const parseDate=s=>new Date(s+'T12:00:00');
   const fmt=s=>parseDate(s).toLocaleDateString('pt-BR');
