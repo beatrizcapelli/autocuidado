@@ -202,7 +202,7 @@
   $('exportBackup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'autocuidado',version:1,exportedAt:new Date().toISOString(),entries:data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-autocuidado-'+today()+'.json';a.click();URL.revokeObjectURL(url)});
   $('importBackup').addEventListener('change',async ev=>{const file=ev.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text()),incoming=obj.entries||obj;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Formato inválido');if(confirm('Restaurar este backup? Os registros com a mesma data serão substituídos.')){data={...data,...incoming};write();render();formLoad($('entryDate').value);alert('Backup restaurado.')}}catch(e){alert('Não foi possível ler esse backup. Selecione um arquivo JSON exportado pelo aplicativo.')}ev.target.value=''});
   formLoad(today());render();
-  if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=12').catch(()=>{}))}
+  if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=13').catch(()=>{}))}
 })();
 </script>
 </body></html>
