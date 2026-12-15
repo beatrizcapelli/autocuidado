@@ -174,7 +174,10 @@
     const alcoholPenalty=alcohol==='little'?0.15:alcohol==='much'?0.5:0;
     const sweetPenalty=sweet==='much'?0.35:0;
     const chipsPenalty=chips==='little'?0.15:chips==='much'?0.35:0;
-    return Math.round(Math.max(0,Math.min(5,mealPoints+exercisePoints+walkPoints+bonusPoints-alcoholPenalty-sweetPenalty-chipsPenalty))*10)/10;
+    const deviations=Array.from(document.querySelectorAll('.deviation:checked')).map(x=>x.dataset.key);
+    const deviationWeights={fried:0.15,fatty:0.10,extra:0.15,other:0.10};
+    const deviationPenalty=Math.min(0.35,deviations.reduce((sum,key)=>sum+(deviationWeights[key]||0),0));
+    return Math.round(Math.max(0,Math.min(5,mealPoints+exercisePoints+walkPoints+bonusPoints-alcoholPenalty-sweetPenalty-chipsPenalty-deviationPenalty))*10)/10;
   }
   function updateAutoScore(){const el=$('autoScore');if(el)el.textContent=calculateCurrentScore().toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'/5'}
   function renderDailyPlan(date){
@@ -194,7 +197,7 @@
     html+='<div class="subcard"><h3>Anotação do dia</h3><div class="field"><label for="dayNote">Uma anotação livre</label><textarea id="dayNote" placeholder="Como foi o dia? Energia, fome, humor, dificuldades ou pequenas vitórias...">'+escapeHtml(p.dayNote||'')+'</textarea></div></div>';
     html+='<div class="subcard"><h3>Resumo do dia · calorias e movimento</h3><div class="stat" id="calorieEstimate">Calculando...</div><div class="field"><div class="stat"><b id="autoScore">—/5</b><span>🎯 nota automática · exercícios têm o maior peso</span></div></div></div>';
     $('dailyPlanContent').innerHTML=html;
-    document.querySelectorAll('.planMeal,.planExercise,.cardioDone,.dogWalk,.habitCheck,#alcoholLevel,#sweetLevel,#chipsLevel').forEach(x=>x.addEventListener('change',()=>{updateAutoScore();updateCalorieEstimate()}));
+    document.querySelectorAll('.planMeal,.planExercise,.cardioDone,.dogWalk,.habitCheck,.deviation,#alcoholLevel,#sweetLevel,#chipsLevel').forEach(x=>x.addEventListener('change',()=>{updateAutoScore();updateCalorieEstimate()}));
     ['cardioType','cardioDuration','workoutDuration','weight'].forEach(id=>$(id)?.addEventListener('input',updateCalorieEstimate));
     updateAutoScore();updateCalorieEstimate();$('planMessage').textContent='';
   }
