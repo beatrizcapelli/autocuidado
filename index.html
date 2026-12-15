@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#5a2d82">
+  <meta name="description" content="Diário pessoal de autocuidado, alimentação, treino e evolução.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Meu autocuidado</title>
+  <style>
+    :root{--purple:#5a2d82;--deep:#3e1e5f;--cream:#f6e7cf;--pink:#e8a1b2;--bg:#f8f6fa;--ink:#292331;--muted:#766d7d;--line:#e9e2ed;--green:#3c8065;--red:#b65c68}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    header{background:linear-gradient(135deg,var(--deep),var(--purple));color:white;padding:25px 18px 22px;border-radius:0 0 24px 24px}
+    header .top{max-width:900px;margin:auto}h1{font-size:25px;margin:0 0 4px}header p{margin:0;color:#eee2f5}
+    main{max-width:900px;margin:18px auto;padding:0 14px 45px}
+    nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;position:sticky;top:0;background:var(--bg);z-index:4}
+    nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--deep);border-radius:999px;padding:9px 13px;font-weight:650}
+    nav button.active{background:var(--purple);color:white;border-color:var(--purple)}
+    section{display:none}section.active{display:block}
+    .card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 13px;box-shadow:0 3px 14px #35204408}
+    h2{font-size:19px;margin:0 0 12px;color:var(--deep)}h3{font-size:15px;margin:14px 0 7px}
+    .muted,.hint{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    label{display:block;font-weight:600;font-size:13px;margin:0 0 5px}
+    input,select,textarea{width:100%;padding:11px;border:1px solid #dcd3e2;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+    input[type=checkbox]{width:auto;accent-color:var(--purple);transform:scale(1.15);margin-right:7px}
+    textarea{min-height:78px;resize:vertical}
+    .field{margin-bottom:11px}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .checks label{font-weight:500;background:#faf8fc;padding:10px;border-radius:10px;margin:0}
+    button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--purple);color:white;font:600 14px system-ui;cursor:pointer}
+    button.secondary,.btn.secondary{background:#f0eaf5;color:var(--deep);border:1px solid #e5d9ee}
+    button.danger{background:#faeeee;color:#9d3f4b;border:1px solid #f0d5d9}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .stat{background:#faf7fc;padding:12px;border-radius:12px}.stat b{display:block;font-size:20px;color:var(--purple)}.stat span{font-size:12px;color:var(--muted)}
+    .weekrow,.historyrow{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:11px 0}
+    .weekrow:first-child,.historyrow:first-child{border-top:0}.pill{font-size:12px;background:#f1eaf6;color:var(--deep);padding:4px 8px;border-radius:20px;white-space:nowrap}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dayname,.day{font-size:12px;text-align:center;padding:7px 2px}.dayname{color:var(--muted);font-weight:700}
+    .day{background:#faf8fc;border-radius:8px;min-height:39px;border:1px solid transparent}.day.today{border-color:var(--purple)}.day.food{background:#e9f3ed}.day.exercise{box-shadow:inset 0 -4px var(--pink)}.day.out{opacity:.25}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#e9f3ed;border:1px solid #c7dfd0}
+    canvas{width:100%;height:220px;display:block}
+    .meal{padding:10px 0;border-top:1px solid var(--line)}.meal:first-of-type{border-top:0}.meal b{color:var(--deep)}
+    .empty{text-align:center;padding:18px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+    @media(max-width:520px){.grid{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(3,1fr)}.stat b{font-size:17px}.card{padding:14px}}
+  </style>
+</head>
+<body>
+<header><div class="top"><h1>Meu autocuidado 🌿</h1><p>Um dia de cada vez. Consistência, não perfeição.</p></div></header>
+<main>
+  <nav aria-label="Seções">
+    <button class="active" data-tab="hoje">Hoje</button><button data-tab="evolucao">Evolução</button><button data-tab="calendario">Calendário</button><button data-tab="historico">Histórico</button><button data-tab="plano">Meu plano</button>
+  </nav>
+  <section id="hoje" class="active">
+    <div class="card"><h2 id="todayTitle">Registro do dia</h2><p class="muted">Marque o que conseguiu fazer e anote como foi o dia.</p>
+      <div class="grid"><div class="field"><label for="entryDate">Data</label><input id="entryDate" type="date"></div><div class="field"><label for="weight">Peso (kg)</label><input id="weight" type="number" min="20" max="300" step=".1" placeholder="Ex.: 81,5"></div></div>
+      <h3>Alimentação</h3><div class="checks">
+        <label><input id="breakfast" type="checkbox">Café da manhã</label><label><input id="morningSnack" type="checkbox">Lanche da manhã</label>
+        <label><input id="lunch" type="checkbox">Almoço</label><label><input id="afternoonSnack" type="checkbox">Lanche da tarde</label>
+        <label><input id="dinner" type="checkbox">Jantar</label><label><input id="water" type="checkbox">Cuidei da hidratação</label>
+      </div>
+      <h3>Movimento e bem-estar</h3><div class="checks">
+        <label><input id="workout" type="checkbox">Treino/corrida</label><label><input id="walk" type="checkbox">Caminhada</label>
+        <label><input id="stretch" type="checkbox">Alongamento/mobilidade</label><label><input id="rest" type="checkbox">Respeitei meu descanso</label>
+      </div>
+      <div class="field" style="margin-top:13px"><label for="notes">Anotações do dia</label><textarea id="notes" placeholder="Energia, fome, humor, dificuldades, pequenas vitórias..."></textarea></div>
+      <div class="actions"><button id="saveEntry">Salvar registro</button><button class="secondary" id="clearForm">Limpar formulário</button></div>
+      <p class="hint" id="saveMessage" role="status"></p>
+    </div>
+    <div class="card"><h2>Resumo de hoje</h2><div class="statgrid"><div class="stat"><b id="foodCount">0/5</b><span>refeições</span></div><div class="stat"><b id="moveCount">0/4</b><span>movimento/cuidados</span></div><div class="stat"><b id="weightToday">—</b><span>peso registrado</span></div></div></div>
+  </section>
+  <section id="evolucao">
+    <div class="card"><h2>Evolução do peso</h2><p class="muted">Referência inicial: 82 kg · ritmo desejado: cerca de 0,5 kg por semana.</p>
+      <div class="statgrid"><div class="stat"><b id="currentWeight">—</b><span>último peso</span></div><div class="stat"><b id="weightChange">—</b><span>desde o início</span></div><div class="stat"><b id="targetWeight">78,6</b><span>referência 31/01</span></div></div>
+      <canvas id="weightChart" width="760" height="260" aria-label="Gráfico de evolução do peso"></canvas><p class="hint">A linha de referência é uma estimativa, não uma cobrança. Oscilações diárias são normais.</p>
+    </div>
+    <div class="card"><h2>Resumo por semana</h2><div id="weeklySummary"></div></div>
+  </section>
+  <section id="calendario"><div class="card"><h2>Calendário de acompanhamento</h2><div class="grid"><div class="field"><label for="monthPicker">Mês</label><input id="monthPicker" type="month"></div></div><div id="calendarGrid" class="calendar"></div><div class="legend"><span><i class="dot"></i>Alimentação registrada</span><span>— faixa rosa: treino/movimento</span></div><p class="hint">Toque em um dia para abrir ou editar o registro.</p></div></section>
+  <section id="historico"><div class="card"><h2>Histórico de registros</h2><div id="historyList"></div><div class="actions"><button class="secondary" id="exportBackup">Exportar backup</button><label class="btn secondary" for="importBackup">Restaurar backup</label><input id="importBackup" type="file" accept="application/json,.json" hidden></div><p class="hint">Os dados ficam salvos neste navegador/aparelho. Exporte um backup regularmente para não perdê-los.</p></div></section>
+  <section id="plano">
+    <div class="card"><h2>Plano alimentar</h2>
+      <div class="meal"><b>Café da manhã</b><br>250 ml AdeS soja sem açúcar + 2 dosadores Rakkau Pea Protein caramelo + 1 banana-nanica grande.</div>
+      <div class="meal"><b>Lanche da manhã</b><br>1 fatia de pão Pullman + requeijão Viva Veg + tomate.</div>
+      <div class="meal"><b>Almoço</b><br>100 g arroz cozido + 100 g feijão + 100 g PTS preparada + 100 g legumes/salada.</div>
+      <div class="meal"><b>Doce</b><br>Cerca de 20 g de chocolate Arcor 70%.</div>
+      <div class="meal"><b>Lanche da tarde</b><br>½ pão francês sem miolo + 25 g PTS + ½ colher de sopa Not Mayo + ½ colher de sopa ketchup Hemmer + 1 colher de chá de mostarda amarela + 1 fruta.</div>
+      <div class="meal"><b>Jantar</b><br>100 g macarrão cozido ou 200 g batata + 100 g PTS ou grão-de-bico + 100 g legumes/salada. Se usar NotCreme, conferir a porção no rótulo.</div>
+      <p class="hint">PTS preparada: receita-base com 200 g de PTS seca + 2 colheres de sopa de azeite e legumes, dividida em aproximadamente 8 porções de 100 g prontas.</p>
+    </div>
+    <div class="card"><h2>Treino semanal</h2>
+      <div class="meal"><b>Segunda — membros superiores</b><br>Tríceps polia 3×10–12 · Elevação lateral 3×10–12 · Desenvolvimento de ombros 3×10–12 · Prancha frontal 3×20–40 s · Crunch 3×12–15.</div>
+      <div class="meal"><b>Terça — corrida contínua</b><br>5 min caminhada + 25–28 min corrida confortável + 5 min caminhada.</div>
+      <div class="meal"><b>Quarta — superiores</b><br>Gráviton/puxada assistida 3×10–12 · Flexão de braço 3×8–12 · Rosca bíceps 3×10–12 · Abdominal bicicleta 2×10 por lado.</div>
+      <div class="meal"><b>Quinta — corrida intervalada</b><br>5 min caminhada/trote + 6–8 ciclos de 1 min forte e 1 min 30 s leve + 5 min caminhada.</div>
+      <div class="meal"><b>Sexta — pernas e abdômen</b><br>Agachamento 3×10–12 · Afundo/passada 3×8–10 por perna · Stiff com halteres 3×10–12 · Prancha frontal 3×20–40 s · Abdominal reverso 2–3×10–12.</div>
+      <div class="meal"><b>Sábado — atividade leve</b><br>Corrida leve de 30–35 min ou caminhada confortável.</div>
+      <div class="meal"><b>Domingo — descanso</b><br>Recuperação sem culpa.</div>
+    </div>
+    <div class="card"><h2>Meta e período</h2><p>Início: <b>15/12/2026</b> · Fim: <b>31/01/2027</b></p><p>Peso inicial de referência: <b>82 kg</b> · Ritmo desejado: <b>aproximadamente 500 g por semana</b>.</p><p class="hint">O peso-meta estimado é apenas uma referência matemática. Ajuste o plano com sua nutricionista conforme fome, energia, saúde e evolução.</p></div>
+  </section>
+  <footer>Seus registros são privados neste aparelho. Faça backups para manter uma cópia segura.</footer>
+</main>
+<script>
+(function(){
+  const KEY='autocuidado_diario_v1';
+  const fields=['weight','breakfast','morningSnack','lunch','afternoonSnack','dinner','water','workout','walk','stretch','rest','notes'];
+  const $=id=>document.getElementById(id);
+  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
+  let data=read();
+  const write=()=>localStorage.setItem(KEY,JSON.stringify(data));
+  const parseDate=s=>new Date(s+'T12:00:00');
+  const fmt=s=>parseDate(s).toLocaleDateString('pt-BR');
+  const num=v=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const checkedCount=(e,keys)=>keys.filter(k=>e&&e[k]).length;
+  const foodKeys=['breakfast','morningSnack','lunch','afternoonSnack','dinner'];
+  const moveKeys=['workout','walk','stretch','rest'];
+  function formLoad(date){$('entryDate').value=date;const e=data[date]||{};fields.forEach(k=>{if(k==='weight')$(k).value=e[k]??'';else if(k==='notes')$(k).value=e[k]??'';else $(k).checked=!!e[k]});$('todayTitle').textContent='Registro — '+fmt(date);$('saveMessage').textContent='';updateTodayStats(e)}
+  function formGet(){const e={};fields.forEach(k=>{e[k]=k==='weight'?($('weight').value===''?null:Number($('weight').value)):k==='notes'?$('notes').value:$(k).checked});return e}
+  function updateTodayStats(e){$('foodCount').textContent=checkedCount(e,foodKeys)+'/5';$('moveCount').textContent=moveKeys.filter(k=>e&&e[k]).length+'/4';$('weightToday').textContent=e&&e.weight?num(e.weight):'—'}
+  function save(){const d=$('entryDate').value;if(!d)return;const e=formGet();if(!e.weight&&!foodKeys.some(k=>e[k])&&!moveKeys.some(k=>e[k])&&!e.notes.trim()){delete data[d]}else data[d]=e;write();$('saveMessage').textContent='Registro salvo neste aparelho.';render();formLoad(d)}
+  function sorted(){return Object.keys(data).sort()}
+  function weightEntries(){return sorted().filter(d=>data[d].weight).map(d=>({date:d,weight:Number(data[d].weight)}))}
+  function renderChart(){const c=$('weightChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);const pts=weightEntries();if(!pts.length){ctx.fillStyle='#766d7d';ctx.font='16px system-ui';ctx.fillText('Registre seu peso para acompanhar a evolução.',20,120);return}
+    const vals=pts.map(p=>p.weight),min=Math.min(...vals,78.6)-.7,max=Math.max(...vals,82)+.7;const x=i=>55+(pts.length===1?0:i*(w-90)/(pts.length-1)),y=v=>h-35-(v-min)/(max-min)*(h-70);
+    ctx.strokeStyle='#e9e2ed';ctx.lineWidth=1;for(let i=0;i<5;i++){const yy=35+i*(h-70)/4;ctx.beginPath();ctx.moveTo(45,yy);ctx.lineTo(w-20,yy);ctx.stroke()}
+    ctx.fillStyle='#766d7d';ctx.font='12px system-ui';ctx.fillText(num(max),8,39);ctx.fillText(num(min),8,h-31);
+    ctx.setLineDash([6,5]);ctx.strokeStyle='#e8a1b2';ctx.beginPath();ctx.moveTo(45,y(82));ctx.lineTo(w-20,y(78.6));ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='#5a2d82';ctx.lineWidth=3;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(x(i),y(p.weight)):ctx.moveTo(x(i),y(p.weight)));ctx.stroke();
+    pts.forEach((p,i)=>{ctx.fillStyle='#5a2d82';ctx.beginPath();ctx.arc(x(i),y(p.weight),5,0,Math.PI*2);ctx.fill()});
+    const last=pts[pts.length-1];$('currentWeight').textContent=num(last.weight);$('weightChange').textContent=(last.weight-82>0?'+':'')+num(last.weight-82)+' kg';
+  }
+  function weekStart(date){const d=parseDate(date);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10)}
+  function renderWeeks(){const box=$('weeklySummary');box.innerHTML='';const groups={};sorted().forEach(d=>{const s=weekStart(d);(groups[s]||(groups[s]=[])).push(d)});const starts=Object.keys(groups).sort().reverse();if(!starts.length){box.innerHTML='<p class="empty">Seus resumos aparecerão conforme você registrar os dias.</p>';return}
+    starts.forEach(s=>{const days=groups[s],food=days.reduce((n,d)=>n+checkedCount(data[d],foodKeys),0),move=days.reduce((n,d)=>n+moveKeys.filter(k=>data[d][k]).length,0),weights=days.filter(d=>data[d].weight).map(d=>data[d].weight);const row=document.createElement('div');row.className='weekrow';const end=parseDate(s);end.setDate(end.getDate()+6);row.innerHTML='<div><b>'+fmt(s)+' – '+end.toLocaleDateString('pt-BR')+'</b><div class="muted">'+days.length+' dias registrados · '+food+' refeições marcadas · '+move+' atividades/cuidados</div></div><span class="pill">'+(weights.length?num(weights[weights.length-1])+' kg':'sem peso')+'</span>';box.appendChild(row)})
+  }
+  function renderCalendar(){const val=$('monthPicker').value;if(!val)return;const parts=val.split('-').map(Number),year=parts[0],month=parts[1],first=new Date(year,month-1,1),offset=(first.getDay()+6)%7,total=new Date(year,month,0).getDate(),box=$('calendarGrid');box.innerHTML='';['S','T','Q','Q','S','S','D'].forEach(n=>{const el=document.createElement('div');el.className='dayname';el.textContent=n;box.appendChild(el)});for(let i=0;i<offset;i++){const el=document.createElement('div');el.className='day out';box.appendChild(el)}for(let d=1;d<=total;d++){const key=year+'-'+String(month).padStart(2,'0')+'-'+String(d).padStart(2,'0'),e=data[key]||{},el=document.createElement('button');el.type='button';el.className='day'+(key===today()?' today':'')+(foodKeys.some(k=>e[k])?' food':'')+(moveKeys.some(k=>e[k])?' exercise':'');el.textContent=d;el.style.color='var(--ink)';el.addEventListener('click',()=>{formLoad(key);showTab('hoje')});box.appendChild(el)}}
+  function renderHistory(){const box=$('historyList');box.innerHTML='';const dates=sorted().reverse();if(!dates.length){box.innerHTML='<p class="empty">Nenhum registro salvo ainda.</p>';return}dates.forEach(d=>{const e=data[d],row=document.createElement('div');row.className='historyrow';const left=document.createElement('div');left.innerHTML='<b>'+fmt(d)+'</b><div class="muted">'+checkedCount(e,foodKeys)+'/5 refeições · '+moveKeys.filter(k=>e[k]).length+'/4 atividades/cuidados'+(e.weight?' · '+num(e.weight)+' kg':'')+'</div>';const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Editar';edit.addEventListener('click',()=>{formLoad(d);showTab('hoje')});const del=document.createElement('button');del.className='danger';del.textContent='Excluir';del.addEventListener('click',()=>{if(confirm('Excluir o registro de '+fmt(d)+'?')){delete data[d];write();render()}});actions.append(edit,del);row.append(left,actions);box.appendChild(row)})}
+  function render(){renderChart();renderWeeks();renderCalendar();renderHistory();updateTodayStats(data[$('entryDate').value]||{})}
+  function showTab(name){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===name));if(name==='evolucao')renderChart()}
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+  $('saveEntry').addEventListener('click',save);$('entryDate').addEventListener('change',()=>formLoad($('entryDate').value));$('clearForm').addEventListener('click',()=>formLoad($('entryDate').value));
+  $('monthPicker').value=today().slice(0,7);$('monthPicker').addEventListener('change',renderCalendar);
+  $('exportBackup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'autocuidado',version:1,exportedAt:new Date().toISOString(),entries:data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-autocuidado-'+today()+'.json';a.click();URL.revokeObjectURL(url)});
+  $('importBackup').addEventListener('change',async ev=>{const file=ev.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text()),incoming=obj.entries||obj;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Formato inválido');if(confirm('Restaurar este backup? Os registros com a mesma data serão substituídos.')){data={...data,...incoming};write();render();formLoad($('entryDate').value);alert('Backup restaurado.')}}catch(e){alert('Não foi possível ler esse backup. Selecione um arquivo JSON exportado pelo aplicativo.')}ev.target.value=''});
+  formLoad(today());render();
+  if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+})();
+</script>
+</body></html>
